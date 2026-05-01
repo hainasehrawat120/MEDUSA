@@ -1,0 +1,64 @@
+# MEDUSA Configuration File
+# All inference is local — no data leaves this device
+
+medusa:
+  version: "1.0.0"
+  device: "cpu"               # "cpu" or "cuda" (Jetson CUDA)
+  log_dir: "logs/"
+  encrypt_logs: true
+
+# ─── Module Toggles ──────────────────────────────────────────
+modules:
+  dlp_scanner: true           # Sensitive data leak prevention
+  scam_detector: true         # NLP phishing/scam detection
+  screen_monitor: false       # Screen-sharing fraud (enable separately)
+  behavioral_auth: false      # Keystroke behavioral auth (enable separately)
+
+# ─── DLP Scanner Settings ────────────────────────────────────
+dlp:
+  scan_clipboard: true
+  scan_files: true
+  watch_directories:
+    - "~/Downloads"
+    - "~/Desktop"
+    - "~/Documents"
+  alert_on_upload: true
+  risk_threshold: 0.7
+  pii_types:
+    - aadhaar
+    - pan
+    - phone
+    - upi
+    - ifsc
+    - bank_account
+    - email
+    - address
+
+# ─── Scam Detector Settings ──────────────────────────────────
+scam_detector:
+  model_path: "medusa/models/scam_classifier.onnx"
+  fallback_model: "distilbert-base-uncased"    # HuggingFace fallback
+  confidence_threshold: 0.75
+  monitor_clipboard: true
+  languages:
+    - "en"
+    - "hi"                    # Hindi scam messages
+  risk_labels:
+    - phishing
+    - urgency_scam
+    - otp_request
+    - impersonation
+    - lottery_fraud
+
+# ─── Alert Settings ──────────────────────────────────────────
+alerts:
+  desktop_notification: true
+  sound_alert: false
+  log_to_file: true
+  block_action: false         # Set true to block file operations
+
+# ─── Jetson Nano Specific ────────────────────────────────────
+jetson:
+  use_trt: false              # TensorRT acceleration
+  power_mode: "MAXN"          # MAXN or 5W
+  temp_threshold_c: 75        # Thermal throttle warning
